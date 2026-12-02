@@ -1,3 +1,4 @@
+
 import {
   GestureRecognizer,
   FilesetResolver
@@ -108,9 +109,21 @@ function detectGesture() {
 
       const gesture = hand.categoryName;
 
-      // 認識結果を表示
-      result.textContent = gesture;
+      // 認識結果を日本語に変更
+      if (gesture === "Closed_Fist") {
+        result.textContent = "✊ グー";
 
+      } else if (gesture === "Victory") {
+        result.textContent = "✌️ チョキ";
+
+      } else if (gesture === "Open_Palm") {
+        result.textContent = "✋ パー";
+
+      } else {
+        result.textContent = "未認識";
+      }
+
+      // 認識精度を表示
       score.textContent =
         Math.round(hand.score * 100) + "%";
 
@@ -150,6 +163,7 @@ function stopCamera() {
 
 }
 
+// ボタンのイベント設定
 startButton.addEventListener("click", startCamera);
 stopButton.addEventListener("click", stopCamera);
 
