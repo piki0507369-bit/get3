@@ -4,23 +4,18 @@ import {
   FilesetResolver
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs";
 
+// HTMLの取得
 const camera = document.querySelector("#camera");
 const result = document.querySelector("#result");
 const score = document.querySelector("#score");
 const status = document.querySelector("#status");
+
 const startButton = document.querySelector("#start");
 const stopButton = document.querySelector("#stop");
 
-// ゲーム用のHTML要素
 const playerHand = document.querySelector("#playerHand");
 const computerHand = document.querySelector("#computerHand");
 const battleResult = document.querySelector("#battleResult");
-const battleButton = document.querySelector("#battleButton");
-
-// スコア表示
-const winCount = document.querySelector("#winCount");
-const loseCount = document.querySelector("#loseCount");
-const drawCount = document.querySelector("#drawCount");
 
 // 変数
 let recognizer;
@@ -31,7 +26,7 @@ let lastTime = -1;
 
 let player = "";
 
-// スコア管理
+// スコア
 let wins = 0;
 let losses = 0;
 let draws = 0;
@@ -56,18 +51,20 @@ function updatePlayer(gesture) {
   }
 
   playerHand.textContent = player || "未認識";
+
 }
 
-// コンピューターの手をランダムに決める
+// コンピューターの手を決める
 function getComputerHand() {
 
   const index =
     Math.floor(Math.random() * hands.length);
 
   return hands[index];
+
 }
 
-// 勝敗を判定する
+// 勝敗を判定
 function judge(player, computer) {
 
   if (player === computer) {
@@ -91,14 +88,17 @@ function judge(player, computer) {
     return "負け";
 
   }
+
 }
 
 // スコアを表示
 function showScore() {
 
-  winCount.textContent = wins;
-  loseCount.textContent = losses;
-  drawCount.textContent = draws;
+  document.querySelector("#winCount").textContent = wins;
+
+  document.querySelector("#loseCount").textContent = losses;
+
+  document.querySelector("#drawCount").textContent = draws;
 
 }
 
@@ -134,19 +134,14 @@ function playGame() {
 
   }
 
-  // コンピューターの手
   const computer = getComputerHand();
 
-  // 勝敗判定
   const outcome = judge(player, computer);
 
-  // コンピューターの手を表示
   computerHand.textContent = computer;
 
-  // 結果を表示
   battleResult.textContent = outcome;
 
-  // スコアを更新
   updateScore(outcome);
 
 }
@@ -174,7 +169,7 @@ async function setupAI() {
 
 }
 
-// カメラの起動
+// カメラ起動
 async function startCamera() {
 
   if (running) return;
@@ -199,12 +194,14 @@ async function startCamera() {
       });
 
     camera.srcObject = stream;
+
     await camera.play();
 
     lastTime = -1;
     running = true;
 
     status.textContent = "カメラ起動中";
+
     stopButton.disabled = false;
 
     detectGesture();
@@ -212,14 +209,16 @@ async function startCamera() {
   } catch (error) {
 
     stopCamera();
+
     status.textContent = error.message;
+
     console.error(error);
 
   }
 
 }
 
-// AIによるジェスチャー認識
+// ジェスチャー認識
 function detectGesture() {
 
   if (!running) return;
@@ -243,10 +242,8 @@ function detectGesture() {
 
       const gesture = hand.categoryName;
 
-      // プレイヤーの手を保存
       updatePlayer(gesture);
 
-      // 認識結果を日本語に変更
       if (gesture === "Closed_Fist") {
 
         result.textContent = "✊ グー";
@@ -262,17 +259,18 @@ function detectGesture() {
       } else {
 
         result.textContent = "未認識";
+
         updatePlayer("");
 
       }
 
-      // 認識精度
       score.textContent =
         Math.round(hand.score * 100) + "%";
 
     } else {
 
       result.textContent = "未認識";
+
       score.textContent = "";
 
       updatePlayer("");
@@ -303,6 +301,7 @@ function stopCamera() {
   camera.srcObject = null;
 
   result.textContent = "未認識";
+
   score.textContent = "";
 
   updatePlayer("");
@@ -310,37 +309,10 @@ function stopCamera() {
   status.textContent = "カメラ停止中";
 
   startButton.disabled = false;
+
   stopButton.disabled = true;
 
 }
-
-// スコアリセット
-document.querySelector("#testRock")
-  .addEventListener("click", function () {
-
-    if (running) return;
-
-    updatePlayer("Closed_Fist");
-
-  });
-
-document.querySelector("#testScissors")
-  .addEventListener("click", function () {
-
-    if (running) return;
-
-    updatePlayer("Victory");
-
-  });
-
-document.querySelector("#testPaper")
-  .addEventListener("click", function () {
-
-    if (running) return;
-
-    updatePlayer("Open_Palm");
-
-  });
 
 // PC用テストモード
 document.querySelector("#testRock")
@@ -371,10 +343,31 @@ document.querySelector("#testPaper")
   });
 
 // 対戦ボタン
-battleButton.addEventListener("click", playGame);
+document.querySelector("#battleButton")
+  .addEventListener("click", playGame);
+
+// スコアリセット
+document.querySelector("#resetScore")
+  .addEventListener("click", function () {
+
+    wins = 0;
+    losses = 0;
+    draws = 0;
+
+    showScore();
+
+    computerHand.textContent = "未選択";
+
+    battleResult.textContent = "対戦待ち";
+
+  });
 
 // カメラボタン
 startButton.addEventListener("click", startCamera);
+
 stopButton.addEventListener("click", stopCamera);
 
+// 初期設定
 stopButton.disabled = true;
+
+showScore();
