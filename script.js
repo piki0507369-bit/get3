@@ -315,17 +315,30 @@ function stopCamera() {
 }
 
 // スコアリセット
-document.querySelector("#resetScore")
+document.querySelector("#testRock")
   .addEventListener("click", function () {
 
-    wins = 0;
-    losses = 0;
-    draws = 0;
+    if (running) return;
 
-    showScore();
+    updatePlayer("Closed_Fist");
 
-    computerHand.textContent = "未選択";
-    battleResult.textContent = "対戦待ち";
+  });
+
+document.querySelector("#testScissors")
+  .addEventListener("click", function () {
+
+    if (running) return;
+
+    updatePlayer("Victory");
+
+  });
+
+document.querySelector("#testPaper")
+  .addEventListener("click", function () {
+
+    if (running) return;
+
+    updatePlayer("Open_Palm");
 
   });
 
